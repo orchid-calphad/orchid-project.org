@@ -59,6 +59,11 @@ def notice_body(version, data_repo):
     commit = ex["data_repo_commit"]
     head, section = changelog_section(git_show(data_repo, commit, "CHANGELOG.md"), version)
     dois = json.loads(git_show(data_repo, commit, "zenodo/dois.json"))["dois"]
+    cn = ex.get("coming_next")
+    if cn:  # the published "coming next" plan is superseded by the next official release (PI, 27 Nov 2026)
+        pat = rf"^### {re.escape(cn['replaces_changelog_heading'])}\s*$.*?(?=^### |\Z)"
+        assert re.search(pat, section, re.M | re.S), "coming-next heading not found"
+        section = re.sub(pat, f"### {cn['heading']}\n\n{cn['text']}\n\n", section, flags=re.M | re.S)
     md = markdown.markdown(section, extensions=["tables"])
     md = re.sub(r"\b(10\.5281/zenodo\.\d+)\b(?![^<]*</a>)", lambda m: doi_link(m.group(1)), md)
     sw = "".join(f"<li>{html.escape(s['name'])}: {doi_link(s['doi'])}</li>" for s in ex["software"])
