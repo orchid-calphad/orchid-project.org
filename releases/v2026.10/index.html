@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ORCHID v2026.10 release notice</title>
+<link rel="icon" type="image/svg+xml" href="../../assets/logo/orchid-icon.svg">
+<meta name="description" content="Everything released in ORCHID v2026.10: datasets, DOIs, counts, checks, changes, known issues and errata.">
+<style>
+:root{--bg:#fbfaf7;--fg:#1d1b20;--muted:#5e5a66;--line:#e2dfe6;--card:#fff;--accent:#7b3fa0;--accent2:#f2eaf7}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#141218;--fg:#ece8f1;--muted:#a69fb0;--line:#2e2a35;--card:#1c1922;--accent:#c79ae6;--accent2:#2a2133}}
+:root[data-theme="dark"]{--bg:#141218;--fg:#ece8f1;--muted:#a69fb0;--line:#2e2a35;--card:#1c1922;--accent:#c79ae6;--accent2:#2a2133}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+header{border-bottom:1px solid var(--line)}
+nav{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;padding:14px 0}
+nav .brand{font-weight:700;font-size:1.15rem;margin-right:auto;text-decoration:none;color:var(--fg)}
+nav a{text-decoration:none;font-size:.95rem}
+nav a[aria-current]{font-weight:600}
+h1{font-size:clamp(1.5rem,4vw,2.1rem);margin:28px 0 6px;line-height:1.2}
+h2{font-size:1.25rem;margin:34px 0 10px}
+.lead{color:var(--muted);max-width:780px;margin:0}
+.acr{font-size:1.05rem;margin:14px 0 0}
+.acr b{color:var(--accent)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin:12px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;color:var(--fg)}
+a.card{text-decoration:none}
+a.card:hover{border-color:var(--accent)}
+.card h3{margin:0 0 6px;font-size:1rem;color:var(--accent)}
+.card p{margin:0;font-size:.93rem;color:var(--muted)}
+.person b{display:block;font-size:1.02rem}
+.person span{color:var(--muted);font-size:.93rem}
+li{margin:5px 0}
+code{font-size:.88em;background:var(--accent2);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.cite{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;overflow-wrap:anywhere}
+.muted{color:var(--muted)}
+footer{border-top:1px solid var(--line);margin-top:48px;padding:20px 0 40px;color:var(--muted);font-size:.9rem}
+.ocite{background:var(--card,#fff);border:1px solid var(--line,#e2dfe6);border-left:4px solid var(--accent,#7b3fa0);border-radius:10px;padding:4px 16px 12px;margin:28px 0 0;overflow-wrap:anywhere}.ocite h2{margin:12px 0 6px;font-size:1.2rem}.ocite ul{padding-left:20px;margin:6px 0}.ocite li{margin:4px 0}.ocite pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.78rem;line-height:1.4;background:var(--accent2,#f2eaf7);color:var(--fg,#1d1b20);border-radius:6px;padding:8px 10px;margin:8px 0 0}.ocite .muted{color:var(--muted,#5e5a66);font-size:.9rem}
+</style>
+<style>.notice h2{margin-top:30px}.notice table{border-collapse:collapse;width:100%;font-size:.93rem;display:block;overflow-x:auto}.notice th,.notice td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}.notice th{background:var(--accent2)}.rmeta{color:var(--muted)}.arch li{margin:8px 0}</style>
+</head>
+<body>
+<header class="ohead"><div class="oin">
+<div class="obar"><a class="obrand" href="../../"><img src="../../assets/logo/orchid-icon.svg" alt="" width="26" height="26"><span>ORCHID</span></a>
+<button class="omenu" type="button" aria-expanded="false" aria-controls="onav">Menu</button>
+<nav class="onav" id="onav" aria-label="Site"><ul>
+<li><a href="../../data-explorer/">Data explorer</a></li>
+<li><a href="../../catalog/">Catalog</a></li>
+<li><a href="../../phase-diagrams/">Phase diagrams</a></li>
+<li><a href="../../phases/">Phases</a></li>
+<li><a href="https://data.orchid-project.org/bibliography/pages/index.html">Bibliography</a></li>
+<li><a href="../../catalog/binary-thermo.html">Hulls</a></li>
+<li><a href="../../dataset/">Data</a></li>
+<li><a href="../../#data">Downloads</a></li>
+<li><a href="../../releases/">Releases</a></li>
+<li><a href="../../#cite">Cite</a></li>
+<li><a href="../../workflow/">Workflow</a></li>
+<li><a href="../../about/">About</a></li>
+<li><a href="../../contribute/">Contribute</a></li>
+</ul></nav></div>
+<p class="ostatus"><b>Version 1, machine-extracted:</b> values were read by language-model readers constrained to quote their source and checked automatically, and the release was then audited on the printed pages by adversarial audits, an independent second review of fit-facing records and a preliminary human review of a frozen sample. Flags such as accepted and ESPEI-ready record screening results, not certification; known issues are listed in the <a href="../../releases/">release notes</a>.</p>
+</div></header>
+<script>(function(){var s=document.currentScript,h=s&&s.previousElementSibling;if(!h||!h.classList.contains('ohead'))return;var b=h.querySelector('.omenu');h.classList.add('ojs');b.addEventListener('click',function(){var o=h.classList.toggle('oopen');b.setAttribute('aria-expanded',o?'true':'false');});})();</script>
+<main class="wrap notice">
+<h1>ORCHID v2026.10</h1>
+<p class="rmeta">v2026.10 — Version 1, first public release (28 October 2026) · released 2026-10-28 · umbrella record <a href="https://doi.org/10.5281/zenodo.23736065">10.5281/zenodo.23736065</a> · data frozen at orchid-data commit <code>3e511058f7</code></p>
+<p>ORCHID's first public release. It gathers openly available CALPHAD thermodynamic databases and the evidence behind them, with every value stored as an observation of an equilibrium state: the phases, temperature, pressure, compositions and reference state, together with the source, the page, the quoted sentence or table row, and an evidence class (experimental, model, DFT, assessed phase diagram, unspecified) that is never mixed.</p>
+<p><strong>Version 1 is machine-extracted.</strong> Values were read from papers by language-model readers that had to quote their source, checked automatically, and then audited against the printed pages by independent AI reviewers; people have reviewed samples only. The flags <code>accepted</code>, <code>espei_ready</code> and <code>espei_certified</code> record the outcome of screening rules. They do not certify that a value is correct.</p>
+<h3>What is released</h3>
+<table>
+<thead>
+<tr>
+<th>Dataset</th>
+<th>DOI</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ORCHID-Values</td>
+<td><a href="https://doi.org/10.5281/zenodo.23735569">10.5281/zenodo.23735569</a></td>
+<td>73,542 literature values from 1,321 papers; 66,551 accepted; 11,161 ESPEI-ready; 1,892 certified</td>
+</tr>
+<tr>
+<td>ORCHID ESPEI datasets</td>
+<td><a href="https://doi.org/10.5281/zenodo.23735788">10.5281/zenodo.23735788</a></td>
+<td>8,589 datasets: 6,452 from literature values and DFT (12,512 values) and 2,137 optional phase constraints</td>
+</tr>
+<tr>
+<td>ORCHID-Diagrams</td>
+<td><a href="https://doi.org/10.5281/zenodo.23735859">10.5281/zenodo.23735859</a></td>
+<td>binary phase diagrams calculated from open TDB files, each tied to its file by SHA-256</td>
+</tr>
+<tr>
+<td>ORCHID-Hulls</td>
+<td><a href="https://doi.org/10.5281/zenodo.23735891">10.5281/zenodo.23735891</a></td>
+<td>binary DFT convex hulls (Materials Project, OQMD) and assessed CALPHAD hulls</td>
+</tr>
+<tr>
+<td>ORCHID-Parity</td>
+<td><a href="https://doi.org/10.5281/zenodo.23735943">10.5281/zenodo.23735943</a></td>
+<td>literature formation enthalpies against DFT, structure-matched, with error statistics</td>
+</tr>
+<tr>
+<td>ORCHID-Registry</td>
+<td><a href="https://doi.org/10.5281/zenodo.23735970">10.5281/zenodo.23735970</a></td>
+<td>10,430 binary phases with their names, TDB models and structures</td>
+</tr>
+<tr>
+<td>ORCHID-Assemblages</td>
+<td><a href="https://doi.org/10.5281/zenodo.23735996">10.5281/zenodo.23735996</a></td>
+<td>23,129 points inside the named fields of 2,178 assessed (handbook) binary diagrams</td>
+</tr>
+<tr>
+<td>ORCHID-Bibliography</td>
+<td><a href="https://doi.org/10.5281/zenodo.23736021">10.5281/zenodo.23736021</a></td>
+<td>9,570 papers with their roles and typed citation relations</td>
+</tr>
+<tr>
+<td>ORCHID examples</td>
+<td><a href="https://doi.org/10.5281/zenodo.23736043">10.5281/zenodo.23736043</a></td>
+<td>runnable workflows (Cu–Zr with PhaseForge+ and ESPEI, one-shot MLIP phase diagrams, MLIP formation enthalpies, quickstart)</td>
+</tr>
+<tr>
+<td>ORCHID data (umbrella)</td>
+<td><a href="https://doi.org/10.5281/zenodo.23736065">10.5281/zenodo.23736065</a></td>
+<td>links all of the above</td>
+</tr>
+</tbody>
+</table>
+<p>All datasets are released under CC BY 4.0 and the code under MIT. Upstream data keep their own terms, listed in <code>LICENSES.md</code>.</p>
+<h3>How the release was checked</h3>
+<ul>
+<li><strong>Automatic gates</strong> on every value: the quote must be found on the page, fields must sit where the table prints them, signs are checked against the printed page, the Gibbs phase rule and the law of adjacent phase regions are enforced, and formation enthalpies are compared with DFT and with Kim et al. (2017).</li>
+<li><strong>Adversarial audits</strong> of random samples against the printed pages, repeated after each round of fixes.</li>
+<li><strong>An independent second review</strong> of the records that feed CALPHAD fits.</li>
+<li><strong>A preliminary human review</strong> of a frozen sample of 300 records, of which 210 were assessed: the numerical value was right in 95.6 % of the assessable responses, and all reviewed fields together in 81.5 %. It was followed by an AI-assisted adjudication of the 81 records the reviewers questioned.</li>
+<li><strong>A measured precision of the fit-facing data:</strong> in a blind random sample of 200 ESPEI-ready records, 189 were safe to fit (94.5 %, 95 % interval 90.4–96.9 %). Value, composition, phases, property and evidence class were right in all 200. The 11 problems found (9 molar bases, 2 temperatures) are fixed or flagged in this release.</li>
+</ul>
+<h3>Changes made before release (27–28 October)</h3>
+<ul>
+<li><strong>A state needs real phases.</strong> Invariant, transition and phase-composition values are accepted only when the record names at least one real phase; placeholder labels such as "unknown", "other" or "?" do not count. Where the page prints the phase for the row or for its table group, it was recovered (1,267 records), and those records are accepted again; they stay out of ESPEI until revalidated.</li>
+<li><strong>Page-checked corrections, all guarded:</strong></li>
+<li>301 from an independent second review;</li>
+<li>2,971 records from 287 table pages, where continuation rows had lost the phase or structure printed for their group;</li>
+<li>688 corrections and 503 flags for defects seen on those pages (wrong phase labels, entropies of melting stored as entropies, Cp coefficients stored as Cp, annealing temperatures stored as measurement temperatures, nm/Å mix-ups, duplicate readings);</li>
+<li>287 more from a final round (records moved to the chemical system of their state, page mismatches, duplicate readings, temperatures).</li>
+<li>15 more for property series that cross a phase transition (see Known issues).</li>
+</ul>
+<p>Each correction keeps the value before, the value after and the page evidence. Records named by a correction are filed under the chemical system of their own state.
+- <strong>Duplicates:</strong> readings of the same printed row are linked with <code>duplicate_of</code>, which is also a Parquet column; exclude them before fitting. Where a table prints a value both per formula unit and per atom, the per-atom record is kept.
+- <strong>Exclusions from fitting:</strong> 692 records named by the independent review (for example Ga–Pb compositions inside the miscibility gap) are kept, flagged and excluded from ESPEI and from the DFT calibration. Records whose molar basis or attribution could not be confirmed on the page are also out of ESPEI.
+- <strong>Uncertainty calibration</strong> was recomputed without the excluded records. The ESPEI weights of about 1,000 datasets moved, by a median of about 2 %.</p>
+<h3>Known issues</h3>
+<ul>
+<li><strong>Values printed only in figures are not included.</strong> A pilot for reading points from figures is under way.</li>
+<li><strong>Placeholder phases:</strong> 1,687 records still lack a real phase. A blind check found a phase printed on the page for only about 5 % of them (95 % interval 1.7–13.7 %), so most cannot be recovered from the page.</li>
+<li><strong>Table rows that continue a group:</strong> the accepted records were checked table by table. Candidates among the non-accepted records are not yet checked.</li>
+<li><strong>Two Ni–Te records</strong> (Table 5 of one paper) are filed under the wrong system. The correction was held back because the page does not support the proposed move.</li>
+<li><strong>Properties across a phase transition:</strong> heat-capacity, heat-content and lattice-parameter series that span a recorded transition were audited on the page; 15 records were assigned to the phase on their side of the transition and 110 records whose side could not be resolved are flagged and excluded from fitting.</li>
+<li><strong>Higher-order systems:</strong> the phase registry covers binary phases only, so ternary phase names are not yet mapped to one identity.</li>
+<li><strong>A few individual records:</strong></li>
+<li>some Ga–Sn records lack the measurement method, which is printed only on the previous page;</li>
+<li>two Ga–Sn values are misprinted in the source;</li>
+<li>three Fe–Y values printed in the paper have no record;</li>
+<li>Ga–Pb mixture compositions inside the gap are excluded but not relabelled.</li>
+</ul>
+<p>Report problems through <code>CONTRIBUTING.md</code> or the issue tracker. Each report is checked on the page before a correction is made.</p>
+<h3>Coming next (2026.10.1)</h3>
+<p>The remaining fixes listed above, and the first results of the figure-reading pilot. Further ahead are a state registry and evidence graph linking every observation to the state it describes, and assembled ternary databases tested against ORCHID's ternary data.</p>
+<h2>Software and paper</h2>
+<ul><li>orchid-project.org (site and builders): <a href="https://doi.org/10.5281/zenodo.23748335">10.5281/zenodo.23748335</a></li><li>orchid-mcp (MCP server): <a href="https://doi.org/10.5281/zenodo.23748397">10.5281/zenodo.23748397</a></li><li>orchid-bench: <a href="https://doi.org/10.5281/zenodo.23748414">10.5281/zenodo.23748414</a></li><li>ORCHID paper (preprint): <a href="https://doi.org/10.5281/zenodo.23736087">10.5281/zenodo.23736087</a> (arXiv:<a href="https://arxiv.org/abs/2610.41164">2610.41164</a>)</li></ul>
+<h2 id="errata">Errata</h2>
+<ul><li>None so far. Corrections to this release are published with a later release and listed here.</li></ul>
+<h2>Cite</h2>
+<p>Cite the datasets you use, the umbrella record <a href="https://doi.org/10.5281/zenodo.23736065">10.5281/zenodo.23736065</a>, the original source of every value, and B. Hallstedt, Calphad 89 (2025) 102833 for the SGTE binary collection. Full references are on the <a href="../../#cite">home page</a>.</p>
+<p class="muted">Built by <code>tools/build_release_pages.py</code> from the release itself. Software and paper DOIs are those of the GitHub-Zenodo v2026.10 releases and the published preprint record; everything else is read from orchid-data at the release commit.</p>
+</main>
+<footer class="ofoot"><div class="oin">
+<p>This work was supported by the U.S. National Science Foundation under awards OAC-2608825 and 2534344.</p>
+<p>ORCHID is developed at Texas A&amp;M University with Citrine Informatics and Oak Ridge National Laboratory. Site content: MIT; ORCHID data: CC BY 4.0; database files remain the property of their authors (<a href="../../data/NOTICE.md">NOTICE</a>).</p>
+<p><a href="../../about/">About</a> · <a href="../../about/#software-data-credits">Credits: software and data citations</a> · <a href="../../CITATIONS.md">CITATIONS.md</a> · <a href="../../contribute/">Contribute</a> · <a href="../../llms.txt">llms.txt</a> · <a href="../../sitemap.xml">Sitemap</a> · <a href="https://github.com/orchid-calphad">GitHub</a></p>
+</div></footer>
+</body>
+</html>
