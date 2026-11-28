@@ -161,8 +161,7 @@ def notice_body(version, data_repo, current, up):
     btns = [f'<a class="btn primary" href="https://doi.org/{dois["orchid-data"]}">All data (Zenodo)</a>',
             '<a class="btn" href="https://data.orchid-project.org/">Browse the files</a>']
     if paper:
-        btns.append(f'<a class="btn" href="https://arxiv.org/abs/{paper["arxiv"]}">Paper (arXiv)</a>' if paper.get("arxiv")
-                    else f'<a class="btn" href="https://doi.org/{paper["doi"]}">Paper</a>')
+        btns.append('<a class="btn" href="#papers">Papers</a>')
     btns.append(f'<a class="btn" href="{up}#cite">How to cite</a>')
     hero = (f'<section class="hero"><img class="mark" src="{up}assets/logo/orchid-mark-outlined.svg" alt="">'
             f'<span class="pill">{"Current release" if current else "Archived release"}</span>'
@@ -186,11 +185,15 @@ def notice_body(version, data_repo, current, up):
         blocks.append(f'<section class="sec"><h2>Checks, changes and known issues</h2>{"".join(folds)}</section>')
     if cn:
         blocks.append(f'<section class="sec"><div class="next"><h3>{E(cn["heading"])}</h3><p>{E(cn["text"])}</p></div></section>')
-    sw = "".join(f'<div class="dcard"><h3>{E(s["name"])}</h3><div class="doi">{doi_link(s["doi"])}</div></div>' for s in ex.get("software", []))
-    pp = "".join(f'<div class="dcard"><h3>{E(p["name"])}</h3><div class="doi">{doi_link(p["doi"])}'
+    pp = "".join(f'<div class="dcard"><span class="pill">{E(p.get("kind", "Paper"))}</span><h3 style="margin-top:8px">{E(p["title"])}</h3>'
+                 f'<p>{E(p["authors"])} ({E(p["year"])}). {E(p.get("note", ""))}</p><div class="doi">{doi_link(p["doi"])}'
                  + (f' · arXiv:<a href="https://arxiv.org/abs/{p["arxiv"]}">{p["arxiv"]}</a>' if p.get("arxiv") else "")
                  + "</div></div>" for p in ex.get("papers", []))
-    blocks.append(f'<section class="sec"><h2>Software and paper</h2><div class="cards">{sw}{pp}</div></section>')
+    if pp:
+        blocks.append(f'<section class="sec" id="papers"><h2>Papers</h2><p class="k">Papers released with this version.</p><div class="cards">{pp}</div></section>')
+    sw = "".join(f'<div class="dcard"><h3>{E(s["name"])}</h3><div class="doi">{doi_link(s["doi"])}</div></div>' for s in ex.get("software", []))
+    if sw:
+        blocks.append(f'<section class="sec" id="software"><h2>Software</h2><div class="cards">{sw}</div></section>')
     er = ("".join(f"<li><b>{E(e['date'])}</b>: {E(e['text'])}</li>" for e in ex["errata"])
           or "<li>None so far. Corrections to this release are published with a later release and listed here.</li>")
     blocks.append(f'<section class="sec" id="errata"><h2>Errata</h2><div class="errata"><ul>{er}</ul></div></section>')
