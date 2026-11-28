@@ -32,7 +32,7 @@ NAV = (
     ("hulls", "Hulls", "catalog/binary-thermo.html"),
     ("data", "Data", "dataset/"),
     ("downloads", "Downloads", "#data"),
-    ("releases", "Releases", "#releases"),
+    ("releases", "Releases", "releases/"),
     ("cite", "Cite", "#cite"),
     ("workflow", "Workflow", "workflow/"),
     ("about", "About", "about/"),
