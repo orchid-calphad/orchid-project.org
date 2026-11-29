@@ -160,8 +160,16 @@ def footer_block(page: str) -> str:
         "Site content: MIT; ORCHID data: CC BY 4.0; database files remain the property of their authors "
         '(<a href="%sdata/NOTICE.md">NOTICE</a>).</p>' % html.escape(p),
         "<p>%s</p>" % " · ".join('<a href="%s">%s</a>' % (html.escape(u), html.escape(t)) for t, u in links),
+        "<p>Visits are counted with Cloudflare Web Analytics, which sets no cookies and collects no personal data; "
+        "only aggregate counts are kept.</p>",
         "</div></footer>",
+        BEACON,
         "<!-- orchid-footer:end -->"])
+
+
+# Cloudflare Web Analytics (cookie-free page-view counts, enabled 28 Nov 2026); the token is public by design
+BEACON = ("<script defer src=\"https://static.cloudflareinsights.com/beacon.min.js\" "
+          "data-cf-beacon='{\"token\": \"e5bd8a0a4ba54b47a561ba19c5afc898\"}'></script>")
 
 
 def blocks(page: str) -> dict:
