@@ -39,6 +39,8 @@ h2{font-size:1.25rem;margin:34px 0 10px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;color:var(--fg)}
 a.card{text-decoration:none}
 a.card:hover{border-color:var(--accent)}
+a.button{display:inline-block;background:var(--accent);color:var(--bg);text-decoration:none;font-weight:600;padding:8px 16px;border-radius:8px}
+a.button:hover{opacity:.9}
 .card h3{margin:0 0 6px;font-size:1rem;color:var(--accent)}
 .card p{margin:0;font-size:.93rem;color:var(--muted)}
 .person b{display:block;font-size:1.02rem}
@@ -113,18 +115,32 @@ a.oskip:focus{left:8px;top:8px}
 <!-- orchid-header:end -->
 <main class="wrap">
 <h1>Contribute to ORCHID</h1>
-<p class="lead">ORCHID's values were read from papers by machines and checked automatically, so some are wrong, and many
-papers are still missing. If you know the literature of a system, you can help fix both. Everything you send is checked
-against its source by a maintainer before it reaches a release, and you are credited for it.</p>
+<p class="lead">ORCHID grows with what its users send: TDB files, phase-equilibrium and thermodynamic data, missing
+papers and corrections. Its values were read from papers by machines and checked automatically, so some are wrong and
+many papers are still missing. Everything you send is checked against its source by a maintainer before it reaches a
+release, and you are credited by name.</p>
 
-<h2 id="email">No GitHub account? E-mail us</h2>
-<p>You do not need GitHub to contribute. Send values, corrections, TDB files or paper suggestions to
-<a href="mailto:contribute@orchid-project.org">contribute@orchid-project.org</a>, in any format: a spreadsheet, a table,
-a TDB file or a short note. Please include the name you would like to be credited under (and your ORCID iD if you have
-one), the DOI of the source, and whether we may release what you send under
-<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Please send DOIs, never PDFs. A maintainer turns
-your message into the same checked contribution as a pull request, and you are credited by name in the release. Your
-e-mail address is used only to reply to you; it is never published.</p>
+<h2 id="email">Send us your data by e-mail</h2>
+<p>We welcome TDB files and thermodynamic data of every kind: phase equilibria (phase boundaries, invariant reactions,
+phase compositions) and thermodynamic measurements (enthalpies, heat capacities, chemical potentials, activities, partial and vapour pressures).
+E-mail <a href="mailto:contribute@orchid-project.org">contribute@orchid-project.org</a> with your files attached, in
+whatever form you have them: a spreadsheet, a table, a TDB file, a list of corrections. No GitHub and no templates.</p>
+<p>ORCHID does not record bare numbers: it records the thermodynamic state each value belongs to. We will therefore
+appreciate whatever you can tell us about the state behind your data.</p>
+<p>Please tell us:</p>
+<ul>
+  <li>your name for the credit, and your ORCID iD if you have one;</li>
+  <li>the DOI of the source, or that the data are unpublished;</li>
+  <li>that we may release the data under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> (a TDB
+  file under its own open licence);</li>
+  <li>what you know of the state behind each value: the phases present, temperature, pressure, overall and phase
+  compositions, reference states, method and uncertainty. Leave out what you do not know; we will ask.</li>
+</ul>
+<p><a class="button" href="mailto:contribute@orchid-project.org?subject=ORCHID%20contribution&amp;body=Name%20for%20the%20credit%20%28and%20ORCID%20iD%29%3A%0ADOI%2C%20or%20%22unpublished%22%3A%0AMay%20ORCHID%20release%20the%20data%20under%20CC%20BY%204.0%20%28a%20TDB%20under%20its%20own%20open%20licence%29%3F%20yes%20/%20no%0AWhat%20you%20know%20of%20each%20state%20%28phases%2C%20temperature%2C%20pressure%2C%20compositions%2C%20reference%20states%2C%20method%2C%20uncertainty%29%3A%0A">Write the e-mail</a></p>
+<p>We do the rest. You get back a short list of your values, one per line, to confirm, and for a TDB file a check
+report with its calculated phase diagram drawn against the measurements ORCHID holds. Nothing is released before you
+reply, and you are credited by name. Unpublished data are welcome; we help you give them a DOI on Zenodo. Please send
+DOIs rather than PDFs of papers. Your e-mail address is never published.</p>
 
 <h2 id="report">Report a wrong value</h2>
 <p>Every value on the <a href="https://data.orchid-project.org/systems/index.html">data pages</a> has a <b>report</b> link
@@ -139,8 +155,8 @@ MCP server</a> get the same link with every value (<code>report_issue_url</code>
 include? <a href="https://github.com/orchid-calphad/orchid-data/issues/new?template=suggest-paper.yml">Suggest it</a> with its
 DOI, the chemical system and the kind of data. Please send DOIs, never PDFs: we obtain papers through our library.</p>
 
-<h2 id="data">Contribute data</h2>
-<p>Data are added by pull request to the <a href="https://github.com/orchid-calphad/orchid-data">orchid-data</a> repository,
+<h2 id="data">Contribute data through GitHub</h2>
+<p>If you prefer to work in GitHub, data are added by pull request to the <a href="https://github.com/orchid-calphad/orchid-data">orchid-data</a> repository,
 where an automatic check runs on every file before a person looks at it. There are four kinds:</p>
 <div class="grid">
   <div class="card"><h3>Values from a paper</h3><p>Numbers you read from a published paper, each with the DOI, the printed page and the sentence or table row it comes from.</p></div>
