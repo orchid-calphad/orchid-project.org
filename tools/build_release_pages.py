@@ -16,6 +16,7 @@ import argparse, html, json, re, subprocess
 from pathlib import Path
 
 import markdown
+import orchid_cite
 
 SITE = Path(__file__).resolve().parents[1]
 REL = SITE / "releases"
@@ -142,6 +143,36 @@ def released_cards(text):
     return f'<div class="cards">{"".join(cards)}</div>' + (f'<div class="meta">{md(rest)}</div>' if rest else "")
 
 
+def release_data_url(version):
+    return "https://data.orchid-project.org/" + ("" if version == "2026.10" else "v" + version + "/")
+
+
+def corrected_release_body(version, data_repo, ex, dois, nums, intro, stats, up):
+    base = release_data_url(version)
+    concepts = {'orchid-data': '10.5281/zenodo.23736064', 'literature': '10.5281/zenodo.23735568', 'espei': '10.5281/zenodo.23735787', 'phase-diagrams': '10.5281/zenodo.23735858', 'hulls': '10.5281/zenodo.23735890', 'dft-benchmark': '10.5281/zenodo.23735942', 'phase-registry': '10.5281/zenodo.23735969', 'assessed-phase-assemblages': '10.5281/zenodo.23735995', 'bibliography': '10.5281/zenodo.23736020'}
+    cards = "".join(f'<div class="dcard"><h3>{E(orchid_cite.DATASETS[name][0])}</h3>'
+                    f'<p>Version v{E(version)}: {doi_link(dois[name])}</p>'
+                    f'<p>Concept DOI (all versions): {doi_link(concepts[name])}</p></div>' for name in concepts)
+    # The opening paragraph is the concise public change note of the pinned release.
+    summary = intro.split("\n\n", 1)[0]
+    tag = "https://github.com/orchid-calphad/orchid-data/tree/v" + version
+    return (f'<section class="hero"><span class="pill">Current release</span><h1>ORCHID v{E(version)}</h1>'
+            f'<p class="sub">{E(ex["title"])} · published {E(ex["released"])}</p>'
+            f'<div class="btns"><a class="btn primary" href="https://doi.org/{dois["orchid-data"]}">All data (Zenodo)</a>'
+            f'<a class="btn" href="{base}">Browse the files</a><a class="btn" href="{tag}">GitHub tag v{E(version)}</a></div></section>'
+            f'<div class="stats">{stats}</div><section class="sec"><h2>Changes and checks</h2>{md(summary)}'
+            f'<p>Screening flags record acceptance and fitting eligibility; they do not certify correctness. '
+            f'The release retains its October calibration files.</p>'
+            f'<p><a href="{base}CHANGELOG.md">Full changelog and known limitations</a> · '
+            f'<a href="{base}CHANGES_v2026.10-corrected.csv">Every changed record, diagram and hull</a> · '
+            f'<a href="{base}DATASET_CARD.md">Dataset card</a></p>'
+            f'<p>The original <a href="https://data.orchid-project.org/">October files</a> and '
+            f'<a href="{up}releases/v2026.10/">October release notice</a> remain available at their existing links.</p>'
+            f'<p>M. E. Bustamante identified the Cr–Ga temperature, Au–Fe eutectoid composition and SGTE phase-abbreviation issues.</p>'
+            f'</section><section class="sec"><h2>Version and concept DOIs</h2><p>Use the version DOI to cite these exact files; '
+            f'the concept DOI identifies the record across versions.</p><div class="cards">{cards}</div></section>')
+
+
 def notice_body(version, data_repo, current, up):
     ex = json.loads((REL / f"v{version}.extra.json").read_text())
     commit = ex["data_repo_commit"]
@@ -153,13 +184,15 @@ def notice_body(version, data_repo, current, up):
     title_sub = head.split("—", 1)[-1].split("(")[0].strip()
 
     stats = "".join(f'<div class="stat"><b>{fmt(nums[k])}</b><span>{E(lbl)}</span></div>' for k, lbl in STATS if k in nums)
+    if version == "2026.10.1":
+        return corrected_release_body(version, data_repo, ex, dois, nums, intro, stats, up), ex
     tot = sum(nums[k] for k, _, _ in EVIDENCE)
     bar = "".join(f'<i style="width:{100 * nums[k] / tot:.2f}%;background:{c}" title="{E(lbl)}: {nums[k]:,}"></i>' for k, lbl, c in EVIDENCE)
     leg = "".join(f'<li><s style="background:{c}"></s>{E(lbl)} <b>{nums[k]:,}</b> ({100 * nums[k] / tot:.0f} %)</li>' for k, lbl, c in EVIDENCE)
 
     paper = ex["papers"][0] if ex.get("papers") else None
     btns = [f'<a class="btn primary" href="https://doi.org/{dois["orchid-data"]}">All data (Zenodo)</a>',
-            '<a class="btn" href="https://data.orchid-project.org/">Browse the files</a>']
+            f'<a class="btn" href="{E(release_data_url(version))}">Browse the files</a>']
     if paper:
         btns.append('<a class="btn" href="#papers">Papers</a>')
     btns.append(f'<a class="btn" href="{up}#cite">How to cite</a>')
@@ -211,6 +244,9 @@ def main():
     versions = sorted((p.name[1:-len(".extra.json")] for p in REL.glob("v*.extra.json")), reverse=True)
     cur, exs = versions[0], {}
     for v in versions:
+        exs[v] = json.loads((REL / f"v{v}.extra.json").read_text())
+        if v != cur and (REL / f"v{v}" / "index.html").is_file():
+            continue
         body, exs[v] = notice_body(v, a.data_repo, current=(v == cur), up="../../")
         d = REL / f"v{v}"; d.mkdir(exist_ok=True)
         (d / "index.html").write_text(page_shell(f"ORCHID v{v} release notice",

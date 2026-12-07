@@ -20,8 +20,8 @@ import os
 SITE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFAULT_DATA = os.environ.get("ORCHID_DATA") or os.path.join(os.path.dirname(SITE), "orchid-data")
 
-VERSION = "2026.10"
-RELEASE_TAG = "v2026.10"
+VERSION = "2026.10.1"
+RELEASE_TAG = "v2026.10.1"
 YEAR = "2026"
 # Release status (PI wording 2026-10-27; also the banner of every website page, tools/site_chrome.py, which links
 # "release notes" to the Releases section of the home page)
@@ -34,7 +34,7 @@ PLACEHOLDER_PREFIX = "10.5281/zenodo.PENDING-"
 UMBRELLA = "orchid-data"
 LICENSE = "CC-BY-4.0"
 WEBSITE = "https://orchid-project.org"
-DATA_URL = "https://data.orchid-project.org"
+DATA_URL = "https://data.orchid-project.org/v2026.10.1"
 
 AUTHORS = [  # (family, given, affiliation, ORCID)
     ("Arróyave", "Raymundo", "Texas A&M University", "0000-0001-7548-8686"),

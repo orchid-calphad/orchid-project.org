@@ -11,7 +11,7 @@ Only data with clear redistribution rights are published. Version 1, machine-ext
 
 ## Zenodo release
 
-Release v2026.10 is archived as five citable datasets plus an umbrella record (metadata and file manifests in the
+Release v2026.10.1 is archived as eight citable datasets plus an umbrella record (metadata and file manifests in the
 `zenodo/` folder of `orchid-calphad/orchid-data`). `tools/zenodo_release.py plan | bundle | writeback` checks the
 records, builds one deterministic zip per record into the ignored `dist/`, and writes the reserved DOIs back into
 both repositories; every builder reads the DOIs from `zenodo/dois.json` through `tools/orchid_cite.py`.
@@ -23,3 +23,5 @@ This work was supported by the U.S. National Science Foundation under awards [OA
 ## Software and data credits
 
 See [papers and repositories](CITATIONS.md) for pycalphad, ESPEI, PhaseForge, PhaseForge+, Materials Project, and OQMD. [Machine-readable citations](CITATIONS.json) are also provided.
+
+The [v2026.10.1 release notice](https://orchid-project.org/releases/v2026.10.1/) lists the corrections, counts and version/concept DOIs. New data files use https://data.orchid-project.org/v2026.10.1/; the original October files remain at their root URLs.
