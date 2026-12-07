@@ -28,7 +28,7 @@ NAV = (
     ("catalog", "Catalog", "catalog/"),
     ("diagrams", "Phase diagrams", "phase-diagrams/"),
     ("phases", "Phases", "phases/"),
-    ("bibliography", "Bibliography", "https://data.orchid-project.org/bibliography/pages/index.html"),
+    ("bibliography", "Bibliography", "https://data.orchid-project.org/v2026.10.1/bibliography/pages/index.html"),
     ("hulls", "Hulls", "catalog/binary-thermo.html"),
     ("data", "Data", "dataset/"),
     ("downloads", "Downloads", "#data"),

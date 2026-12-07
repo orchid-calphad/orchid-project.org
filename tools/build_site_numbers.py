@@ -50,6 +50,25 @@ def n(x):
     return format(int(x), ",")
 
 
+def espei_counts(index):
+    """Count the listed datasets; summary totals can predate scoped corrections."""
+    core = set(index["totals"]["by_folder"])
+    constraints = set(index["totals"]["phase_constraints"]["folders"])
+    assert not core & constraints
+    rows = index["datasets"]
+    assert all(row["folder"] in core | constraints for row in rows)
+    core_rows = [row for row in rows if row["folder"] in core]
+    constraint_rows = [row for row in rows if row["folder"] in constraints]
+    return {
+        "espei_datasets": n(len(core_rows)),
+        "espei_values": n(sum(row["n_values"] for row in core_rows)),
+        "espei_constraint_datasets": n(len(constraint_rows)),
+        "espei_constraint_points": n(sum(row["n_values"] for row in constraint_rows)),
+        "espei_datasets_all": n(len(rows)),
+        "espei_values_all": n(sum(row["n_values"] for row in rows)),
+    }
+
+
 def numbers(data):
     """key -> display text, every value computed from the data."""
     out = {}
@@ -73,17 +92,9 @@ def numbers(data):
     asm = jload(os.path.join(data, "assessed-phase-assemblages", "summary.json"))
     out["assemblage_points"] = n(asm["points"])
     out["assemblage_diagrams"] = n(asm["diagrams_with_points"])
-    es = jload(os.path.join(data, "espei", "index.json"))["totals"]
-    pc = (es.get("phase_constraints") or {}).get("folders") or {}
-    pc_sets, pc_pts = sum(v["datasets"] for v in pc.values()), sum(v["points"] for v in pc.values())
     # core: literature- and DFT-derived datasets; constraint: optional phase-constraint datasets (assessed handbook
     # assemblages, derived invariant brackets and liquid-stability points); all: both, as released in espei/index.json
-    out["espei_datasets"] = n(es["datasets"])
-    out["espei_values"] = n(es["values"])
-    out["espei_constraint_datasets"] = n(pc_sets)
-    out["espei_constraint_points"] = n(pc_pts)
-    out["espei_datasets_all"] = n(es["datasets"] + pc_sets)
-    out["espei_values_all"] = n(es["values"] + pc_pts)
+    out.update(espei_counts(jload(os.path.join(data, "espei", "index.json"))))
     bc = jload(os.path.join(data, "bibliography", "index.json"))["counts"]
     out["bibliography_papers"] = n(bc["papers"])
     out["bibliography_edges"] = n(bc["edges"])
