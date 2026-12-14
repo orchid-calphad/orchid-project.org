@@ -51,6 +51,11 @@ code{font-size:.88em;background:var(--accent2);padding:1px 5px;border-radius:4px
 .muted{color:var(--muted)}
 footer{border-top:1px solid var(--line);margin-top:48px;padding:20px 0 40px;color:var(--muted);font-size:.9rem}
 .ocite{background:var(--card,#fff);border:1px solid var(--line,#e2dfe6);border-left:4px solid var(--accent,#7b3fa0);border-radius:10px;padding:4px 16px 12px;margin:28px 0 0;overflow-wrap:anywhere}.ocite h2{margin:12px 0 6px;font-size:1.2rem}.ocite ul{padding-left:20px;margin:6px 0}.ocite li{margin:4px 0}.ocite pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.78rem;line-height:1.4;background:var(--accent2,#f2eaf7);color:var(--fg,#1d1b20);border-radius:6px;padding:8px 10px;margin:8px 0 0}.ocite .muted{color:var(--muted,#5e5a66);font-size:.9rem}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.75rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.tablewrap{overflow-x:auto}
+#t-contributors td:nth-child(3){white-space:nowrap}
 </style>
 <!-- orchid-chrome-css:begin (tools/site_chrome.py; rewritten by tools/build_site_numbers.py) -->
 <style id="orchid-chrome">
@@ -180,10 +185,24 @@ start? <a href="https://github.com/orchid-calphad/orchid-data/issues/new?templat
   next to the change; new values start as <i>contributed, unverified</i> and become <i>verified</i> after an independent check.</li>
 </ol>
 
+<h2 id="contributors">Contributors</h2>
+<p>ORCHID thanks the people who have sent data, TDB files, corrections and papers. Only those who have agreed to be
+named are listed; when you contribute we ask whether you would like to be included, and you can ask to be added or
+removed at any time. The maintainers (R. Arróyave, J. Saal and D. Shin) are not listed here.</p>
+<div class="tablewrap"><table id="t-contributors">
+<thead><tr><th>Name</th><th>Affiliation</th><th>ORCID</th><th>Contributions</th></tr></thead>
+<tbody>
+<!-- contributors:begin (tools/render_contributors.py) -->
+<tr><td>Michael Bustamante</td><td></td><td></td><td>data</td></tr>
+<tr><td>Daniel Adam Siwecki</td><td></td><td><a href="https://orcid.org/0009-0009-6345-7458">0009-0009-6345-7458</a></td><td>paper suggestions</td></tr>
+<!-- contributors:end -->
+</tbody></table></div>
+
 <h2 id="credit">Credit and licences</h2>
 <ul>
-  <li>Accepted contributors are listed in <a href="https://github.com/orchid-calphad/orchid-data/blob/main/CONTRIBUTORS.md">CONTRIBUTORS.md</a>
-  and, if they choose, in the Zenodo record of the release. Each corrected or verified value names its contributors.</li>
+  <li>Contributors who wish to be recognized are listed <a href="#contributors">below</a>, in
+  <a href="https://github.com/orchid-calphad/orchid-data/blob/main/CONTRIBUTORS.md">CONTRIBUTORS.md</a> and, if they choose, in the
+  Zenodo record of the release. Each corrected or verified value names its contributors.</li>
   <li>Data you contribute are released under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, with credit to you.</li>
   <li>Code contributions are under the MIT licence of the repository, with a
   <a href="https://developercertificate.org/">Developer Certificate of Origin</a> sign-off (<code>git commit -s</code>).</li>
