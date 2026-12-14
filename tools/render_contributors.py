@@ -3,8 +3,8 @@
 
   python3 tools/render_contributors.py <path to orchid-data/contributors.json> [--check]
 
-The list between the markers in contribute/index.html is generated; do not edit it by hand. People appear with the
-name they gave, their ORCID iD if they gave one, and the kind of contribution. The same file writes CONTRIBUTORS.md in
+The list between the markers in contribute/index.html is generated; do not edit it by hand. One table row per person in the file: the name they gave, affiliation and ORCID iD
+if they gave them, and the kind of contribution. People are added to the file only with their agreement to be named. The same file writes CONTRIBUTORS.md in
 orchid-data (contributions/tools/orchid_contrib.py credit), so the two lists cannot differ."""
 import html, json, sys
 from pathlib import Path
@@ -15,15 +15,13 @@ ROLES = {"corrections": "corrections", "reviews": "reviews", "data": "data", "as
 
 
 def block(people):
-    if not people:
-        return "<p>No contributors are listed yet.</p>"
     rows = []
     for p in sorted(people, key=lambda p: p["name"].split()[-1].lower()):
-        orcid = p.get("orcid") or ""
-        name = html.escape(p["name"])
-        who = f'<a href="https://orcid.org/{html.escape(orcid)}">{name}</a>' if orcid else name
-        rows.append(f"  <li>{who}: {html.escape(', '.join(ROLES[r] for r in p['roles']))}</li>")
-    return "<ul>\n" + "\n".join(rows) + "\n</ul>"
+        orcid = html.escape(p.get("orcid") or "")
+        link = f'<a href="https://orcid.org/{orcid}">{orcid}</a>' if orcid else ""
+        roles = html.escape(", ".join(ROLES[r] for r in p["roles"]))
+        rows.append(f"<tr><td>{html.escape(p['name'])}</td><td>{html.escape(p.get('affiliation') or '')}</td><td>{link}</td><td>{roles}</td></tr>")
+    return "\n".join(rows)
 
 
 def main(argv):
