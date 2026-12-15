@@ -57,6 +57,8 @@ svg{width:100%;height:auto;display:block}
 .pt button.partner{background:var(--accent2);border-color:var(--accent);color:var(--accent);opacity:1;cursor:pointer}
 .pt button.sel{background:var(--accent);color:#fff;border-color:var(--accent);opacity:1}
 .pthint{font-size:.85rem;color:var(--muted)}
+.howto{font-size:.85rem;border:1px solid var(--line);border-left:3px solid #7B3FA0;border-radius:4px;padding:6px 10px;margin:8px 0}
+.howto ul{margin:4px 0 0;padding-left:1.2em}.howto li{margin:2px 0}
 .littip{position:absolute;pointer-events:none;background:var(--card);color:var(--fg);border:1px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.18);font-size:.8rem;line-height:1.35;padding:6px 9px;border-radius:7px;display:none;max-width:min(360px,80vw);z-index:5}
 .littip .q{font-style:italic;margin-top:3px}
 .littip .m{color:var(--muted)}
@@ -143,8 +145,14 @@ Pick a system on the periodic table or from the list.</p>
   <label>Tie-region shading <select id="fill"><option value="1">on</option><option value="0">off</option></select></label>
   <label>Literature data <select id="litsel"><option value="0">off</option><option value="1">on (accepted)</option><option value="2">on (incl. not accepted)</option></select></label>
 </div>
+<div class="howto"><b>Using the diagram</b>
+<ul>
+<li><b>Hover</b> over the diagram to read the phases, temperature and composition at the cursor (panel on the right).</li>
+<li><b>Zoom:</b> drag a box over the region of interest, or pinch / Ctrl+scroll at the cursor. The <b>−</b> button zooms out; double-click or <b>Reset zoom</b> shows the whole diagram again.</li>
+<li><b>Gibbs energies (“x-ray”):</b> click once on the diagram at a temperature. A dashed line marks it, and the <b>Gibbs energies</b> panel below the diagram shows the energy of every phase at that temperature (metastable phases dashed) with the common tangents that give the two-phase fields. Step with <b>−25 K / +25 K</b>; <b>Hide</b> closes it.</li>
+</ul></div>
 <div class="layout">
-  <div class="plot"><div class="zoombar"><span class="zhint">Drag a box to zoom · pinch or Ctrl+scroll at the cursor · double-click to reset</span><button type="button" id="zoomout" title="Zoom out">−</button><button type="button" id="zoomreset" title="Show the whole diagram" disabled>Reset zoom</button></div><svg id="svg" viewBox="0 0 760 520" role="img" aria-label="phase diagram"></svg><div class="tip" id="tip"></div><div class="littip" id="littip" role="tooltip"></div><div class="legend" id="legend"></div><div class="litlegend" id="litlegend" aria-live="polite"></div>
+  <div class="plot"><div class="zoombar"><span class="zhint">Click: Gibbs energies below · drag a box to zoom · pinch or Ctrl+scroll at the cursor · double-click to reset</span><button type="button" id="zoomout" title="Zoom out">−</button><button type="button" id="zoomreset" title="Show the whole diagram" disabled>Reset zoom</button></div><svg id="svg" viewBox="0 0 760 520" role="img" aria-label="phase diagram"></svg><div class="tip" id="tip"></div><div class="littip" id="littip" role="tooltip"></div><div class="legend" id="legend"></div><div class="litlegend" id="litlegend" aria-live="polite"></div>
     <div id="xraybox"><div class="xrhead"><b>Gibbs energies</b> <span class="zhint">click the diagram to pick a temperature</span><span class="xrctl"><button type="button" id="xrdown" title="25 K lower">−25 K</button><span id="xrT">—</span><button type="button" id="xrup" title="25 K higher">+25 K</button><button type="button" id="xroff" title="Hide the Gibbs energies">Hide</button></span></div>
     <svg id="gsvg" viewBox="0 0 760 300" role="img" aria-label="Gibbs energy curves at the selected temperature"></svg><div class="legend" id="glegend"></div><div class="xrnote" id="xrnote"></div></div>
     <div id="hullbox" style="margin-top:6px;border-top:1px solid var(--line);padding-top:6px"><svg id="hsvg" viewBox="0 0 760 240" role="img" aria-label="formation-energy convex hulls"></svg><div class="legend" id="hlegend"></div>
