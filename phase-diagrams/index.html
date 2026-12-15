@@ -433,7 +433,9 @@ function zoomAt(x,T,f){const Z=ZOOM||FULL;setZoom({x0:x-(x-Z.x0)*f,x1:x+(Z.x1-x)
   $("zoomout").addEventListener("click",()=>{const Z=ZOOM||FULL;if(Z)zoomAt((Z.x0+Z.x1)/2,(Z.t0+Z.t1)/2,2);});
 })();
 /* ---- X-ray: Gibbs energy of every phase at the selected temperature (precomputed every 25 K) ---- */
-function gibDoc(f){if(!GIBP[f])GIBP[f]=fetch(dataURL("phase-diagrams/")+"gibbs/"+f).then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}).catch(e=>{delete GIBP[f];throw e;});return GIBP[f];}
+/* Gibbs curves are a separate data set beside the frozen release (PI 15 Dec 2026), bound to each TDB by sha256 */
+const GIBBS_URL=(window.ORCHID_DATA||"").indexOf("https://data.orchid-project.org/")===0?"https://data.orchid-project.org/gibbs/v2026.12/":window.ORCHID_DATA+"phase-diagrams/gibbs/";
+function gibDoc(f){if(!GIBP[f])GIBP[f]=fetch(GIBBS_URL+f).then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}).catch(e=>{delete GIBP[f];throw e;});return GIBP[f];}
 function setXray(T){XRAY_T=Math.round(T/25)*25;$("xraybox").classList.add("on");render();}
 function gibCurve(G,c){if(!Array.isArray(c))return null;const [i0,vals]=c,q=G.g_step_J||1,out=new Array(G.x_points).fill(null);let prev=null;
   vals.forEach((v,k)=>{if(v===null){prev=null;return;}const y=prev===null?v:prev+v;prev=y;out[i0+k]=y*q;});return out;}
@@ -442,6 +444,7 @@ async function drawXray(){const box=$("xraybox");if(XRAY_T===null||!CUR||!VIEW){
   const V=VIEW,d=CUR,f=$("tdb").value,svg=$("gsvg"),note=$("xrnote");svg.innerHTML="";$("glegend").innerHTML="";
   let G;try{G=GIB&&GIB.tdb===d.tdb?GIB:(GIB=await gibDoc(f));}catch(e){note.textContent="Gibbs energies are not available for this assessment yet.";$("xrT").textContent="—";return;}
   if(CUR!==d)return;
+  if(G.sha256!==d.sha256){note.textContent="Gibbs energies for this assessment were computed from a different TDB file and are not shown.";return;}
   let k=0;G.T.forEach((t,i)=>{if(Math.abs(t-XRAY_T)<Math.abs(G.T[k]-XRAY_T))k=i;});const T=G.T[k];
   $("xrT").textContent=(V.K?Math.round(T)+" K":Math.round(T-273.15)+" °C ("+Math.round(T)+" K)");
   const cs=G.curves[String(k)]||{},S=(t,a)=>el(t,a,svg),ax=css("--axis"),grid=css("--grid"),GW=760,GH=300,m={l:62,r:16,t:12,b:40};
