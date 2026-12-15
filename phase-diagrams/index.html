@@ -28,6 +28,11 @@ select,button{font:inherit;padding:5px 8px;border:1px solid var(--line);border-r
 @media (max-width:860px){.layout{grid-template-columns:1fr}}
 .plot{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px;position:relative}
 svg{width:100%;height:auto;display:block}
+#svg{touch-action:none;cursor:crosshair}
+.zoombar{display:flex;gap:6px;align-items:center;justify-content:flex-end;margin:0 0 4px;font-size:.78rem;color:var(--muted,#666)}
+.zoombar .zhint{margin-right:auto}
+.zoombar button{font:inherit;padding:2px 9px;border:1px solid var(--line);border-radius:4px;background:var(--card,#fff);color:inherit;cursor:pointer}
+.zoombar button:disabled{opacity:.45;cursor:default}
 .tip{position:absolute;pointer-events:none;background:var(--fg);color:var(--bg);font-size:.82rem;padding:3px 8px;border-radius:5px;display:none;white-space:nowrap}
 .side{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;font-size:.9rem}
 .side h2{font-size:1rem;margin:0 0 8px}
@@ -131,7 +136,7 @@ Pick a system on the periodic table or from the list.</p>
   <label>Literature data <select id="litsel"><option value="0">off</option><option value="1">on (accepted)</option><option value="2">on (incl. not accepted)</option></select></label>
 </div>
 <div class="layout">
-  <div class="plot"><svg id="svg" viewBox="0 0 760 520" role="img" aria-label="phase diagram"></svg><div class="tip" id="tip"></div><div class="littip" id="littip" role="tooltip"></div><div class="legend" id="legend"></div><div class="litlegend" id="litlegend" aria-live="polite"></div>
+  <div class="plot"><div class="zoombar"><span class="zhint">Drag a box to zoom · pinch or Ctrl+scroll at the cursor · double-click to reset</span><button type="button" id="zoomout" title="Zoom out">−</button><button type="button" id="zoomreset" title="Show the whole diagram" disabled>Reset zoom</button></div><svg id="svg" viewBox="0 0 760 520" role="img" aria-label="phase diagram"></svg><div class="tip" id="tip"></div><div class="littip" id="littip" role="tooltip"></div><div class="legend" id="legend"></div><div class="litlegend" id="litlegend" aria-live="polite"></div>
     <div id="hullbox" style="margin-top:6px;border-top:1px solid var(--line);padding-top:6px"><svg id="hsvg" viewBox="0 0 760 240" role="img" aria-label="formation-energy convex hulls"></svg><div class="legend" id="hlegend"></div>
     <details style="font-size:.82rem;margin:4px 6px"><summary>Hull data and sources</summary><div id="hmeta"></div></details></div></div>
   <aside class="side">
@@ -216,11 +221,12 @@ Pick a system on the periodic table or from the list.</p>
 <script>
 const W=760,H=520,M={l:62,r:16,t:16,b:48};
 const $=id=>document.getElementById(id);
-let INDEX=null, CUR=null;
+let INDEX=null, CUR=null, ZOOM=null, FULL=null, TODATA=null;
 const pal=["#7b3fa0","#1f77b4","#d62728","#2ca02c","#ff7f0e","#17becf","#8c564b","#e377c2","#bcbd22","#7f7f7f","#3b4cc0","#b40426","#006d5b","#a05d00"];
 const colorOf=(()=>{const m={};let i=0;return p=>m[p]||(m[p]=pal[i++%pal.length]);})();
 const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-function el(t,a,parent){const e=document.createElementNS("http://www.w3.org/2000/svg",t);for(const k in a)e.setAttribute(k,a[k]);(parent||$("svg")).appendChild(e);return e;}
+let PARENT=null;
+function el(t,a,parent){const e=document.createElementNS("http://www.w3.org/2000/svg",t);for(const k in a)e.setAttribute(k,a[k]);(parent||PARENT||$("svg")).appendChild(e);return e;}
 async function load(){
   INDEX=await (await fetch(dataURL("phase-diagrams/")+"index.json")).json();
   const s=$("sys"); Object.keys(INDEX.systems).sort().forEach(k=>{const o=document.createElement("option");o.value=k;o.textContent=k.split("-").map(e=>e[0]+e.slice(1).toLowerCase()).join("–");s.appendChild(o);});
@@ -284,24 +290,27 @@ async function drawHulls(d){const box=$("hullbox"),svg=$("hsvg");svg.innerHTML="
   meta.push(`<p class="note" style="margin:6px 0">The two sources use different energy references and correction schemes (Materials Project: GGA/GGA+U mixing, zero at the elemental ground states; OQMD: fitted elemental reference energies), so compare which phases are on each hull rather than absolute energies. Hulls are 0 K predictions, not measured phase stability.</p>`);
   $("hmeta").innerHTML=meta.join("");}
 function fillTdb(pref){const t=$("tdb");t.innerHTML="";INDEX.systems[$("sys").value].slice().sort((a,b)=>yr(b.tdb)-yr(a.tdb)).forEach(r=>{const o=document.createElement("option");o.value=r.file;o.textContent=r.tdb.replace(/\.tdb$/i,"");t.appendChild(o);});if(pref)t.value=pref;draw();}
-async function draw(){const f=$("tdb").value;CUR=await (await fetch(dataURL("phase-diagrams/")+"sgte/"+f)).json();location.hash=$("sys").value+"/"+f;render();drawHulls(CUR);}
+async function draw(){ZOOM=null;const f=$("tdb").value;CUR=await (await fetch(dataURL("phase-diagrams/")+"sgte/"+f)).json();location.hash=$("sys").value+"/"+f;render();drawHulls(CUR);}
 function dedupe(inv){const out=[];inv.forEach(iv=>{const key=iv.points.map(p=>p.phase).sort().join("+");if(!out.some(o=>Math.abs(o.T-iv.T)<0.5&&o.key===key))out.push(Object.assign({key},iv));});return out;}
 function render(){
   const d=CUR,svg=$("svg"); d.invariants=dedupe(d.invariants);svg.innerHTML="";$("legend").innerHTML="";
   const K=$("unit").value==="K",off=K?0:273.15;
   let Ts=[];d.regions.forEach(r=>r.forEach(p=>Ts.push(...p.T)));d.invariants.forEach(i=>Ts.push(i.T));
-  const tmin=Math.max(d.T_range[0],Math.min(...Ts)-50), tmax=Math.min(d.T_range[1],Math.max(...Ts)+80);
-  const X=x=>M.l+x*(W-M.l-M.r), Y=T=>H-M.b-(T-tmin)/(tmax-tmin)*(H-M.t-M.b);
+  const fmin=Math.max(d.T_range[0],Math.min(...Ts)-50), fmax=Math.min(d.T_range[1],Math.max(...Ts)+80);FULL={x0:0,x1:1,t0:fmin,t1:fmax};
+  const Z=ZOOM||FULL,x0=Z.x0,x1=Z.x1,tmin=Z.t0,tmax=Z.t1;$("zoomreset").disabled=!ZOOM;
+  const X=x=>M.l+(x-x0)/(x1-x0)*(W-M.l-M.r), Y=T=>H-M.b-(T-tmin)/(tmax-tmin)*(H-M.t-M.b);
   const ax=css("--axis"), grid=css("--grid");
-  for(let i=0;i<=10;i++){const x=X(i/10);el("line",{x1:x,x2:x,y1:M.t,y2:H-M.b,stroke:grid});el("text",{x:x,y:H-M.b+18,"text-anchor":"middle","font-size":12,fill:ax}).textContent=i*10;}
-  const step=[50,100,200,250,500].find(s=>(tmax-tmin)/s<=10)||500;
+  const xs=[0.001,0.002,0.005,0.01,0.02,0.05,0.1].find(s=>(x1-x0)/s<=10)||0.1,xdec=xs<0.01?1:0;
+  for(let v=Math.ceil(x0/xs-1e-9)*xs;v<=x1+1e-9;v+=xs){const x=X(v);el("line",{x1:x,x2:x,y1:M.t,y2:H-M.b,stroke:grid});el("text",{x:x,y:H-M.b+18,"text-anchor":"middle","font-size":12,fill:ax}).textContent=(100*v).toFixed(xdec);}
+  const step=[1,2,5,10,20,25,50,100,200,250,500].find(s=>(tmax-tmin)/s<=10)||500;
   for(let T=Math.ceil((tmin-off)/step)*step+off;T<=tmax;T+=step){const y=Y(T);el("line",{x1:M.l,x2:W-M.r,y1:y,y2:y,stroke:grid});el("text",{x:M.l-6,y:y+4,"text-anchor":"end","font-size":12,fill:ax}).textContent=Math.round(T-off);}
   el("rect",{x:M.l,y:M.t,width:W-M.l-M.r,height:H-M.t-M.b,fill:"none",stroke:ax});
   el("text",{x:(M.l+W-M.r)/2,y:H-10,"text-anchor":"middle","font-size":13,fill:ax}).textContent="Mole fraction "+d.x_component.charAt(0)+d.x_component.slice(1).toLowerCase()+" (%)";
   const yl=el("text",{x:16,y:(M.t+H-M.b)/2,"text-anchor":"middle","font-size":13,fill:ax,transform:`rotate(-90 16 ${(M.t+H-M.b)/2})`});yl.textContent="Temperature ("+(K?"K":"°C")+")";
+  const cp=el("clipPath",{id:"plotclip"});el("rect",{x:M.l,y:M.t,width:W-M.l-M.r,height:H-M.t-M.b},cp);PARENT=el("g",{"clip-path":"url(#plotclip)"});
   const tip=$("tip"),seen=new Set(); const G=decodeGrid(d.grid);
   const hit=el("rect",{x:M.l,y:M.t,width:W-M.l-M.r,height:H-M.t-M.b,fill:"transparent"});
-  const toData=e=>{const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(svg.getScreenCTM().inverse());return [(q.x-M.l)/(W-M.l-M.r),tmin+(H-M.b-q.y)/(H-M.t-M.b)*(tmax-tmin)];};
+  const toData=e=>{const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(svg.getScreenCTM().inverse());return [x0+(q.x-M.l)/(W-M.l-M.r)*(x1-x0),tmin+(H-M.b-q.y)/(H-M.t-M.b)*(tmax-tmin)];};TODATA=toData;
   svg.onmousemove=e=>{const [x,T]=toData(e);if(x<0||x>1||T<tmin||T>tmax){tip.style.display="none";return;}const r=describe(d,G,x,T,off,K);$("pointtxt").innerHTML=r.html;if(r.short)show(e,r.short);else tip.style.display="none";};
   svg.onmouseleave=()=>{tip.style.display="none";};
   if(G){const seenLab={};for(let i=0;i<G.cells.length;i++){const T=G.T0+i*G.dT;if(T<tmin||T>tmax)continue;for(let j=0;j<G.x_points;j++){const L=G.labels[G.cells[i][j]];if(!L||L.includes("+"))continue;(seenLab[L]=seenLab[L]||[]).push([j*G.x_step,T]);}}
@@ -321,7 +330,7 @@ function render(){
   $("tdblink").href=href;$("tdblink").textContent=d.tdb;$("sha").textContent=d.sha256;$("engine").textContent=d.engine;
   const o=d.original_source||{},od=$("orig");od.textContent=o.citation||"(not stated in the TDB file)";if(o.url){od.append(" ");const a=document.createElement("a");a.href=o.url;a.textContent="doi:"+o.doi;a.target="_blank";a.rel="noopener";od.append(a);}
   const inv=$("inv");inv.innerHTML="";d.invariants.forEach(iv=>{const li=document.createElement("li");li.textContent=Math.round(iv.T-off)+(K?" K: ":" °C: ")+iv.points.map(p=>`${p.phase} (${(100*p.x).toFixed(1)}%)`).join(", ");inv.appendChild(li);});
-  VIEW={X,Y,tmin,tmax,off,K,d};drawLit();
+  PARENT=null;VIEW={X,Y,tmin,tmax,x0,x1,off,K,d};drawLit();
 }
 
 /* ---- Literature-data overlay: invariant / transition records of this binary from data/literature ---- */
@@ -335,7 +344,7 @@ async function drawLit(){const box=$("litlegend");box.replaceChildren();const mo
   const V=VIEW,d=V.d,sys=$("sys").value;let doc;box.textContent="Loading literature data…";
   try{doc=await litDoc(sys);}catch(e){box.textContent="Literature data could not be loaded.";return;}
   if(VIEW!==V||$("litsel").value!==mode)return;box.replaceChildren();
-  const svg=$("svg"),g=el("g",{"aria-label":"literature data"}),xc=d.x_component,other=d.components.find(c=>c!==xc);
+  const svg=$("svg"),g=el("g",{"aria-label":"literature data","clip-path":"url(#plotclip)"}),xc=d.x_component,other=d.components.find(c=>c!==xc);
   const st={pts:0,recs:0,ticks:0,skip:0,outside:0,noT:0},byEv={};
   const toX=c=>{const ks=Object.keys(c);if(ks.some(k=>k!==xc&&k!==other))return null;let v=c[xc]!==undefined?c[xc]:(c[other]!==undefined?1-c[other]:null);if(v===null||!(v>=-1e-9&&v<=1+1e-9))return null;return Math.min(1,Math.max(0,v));};
   const recs=doc.records.filter(r=>(r.observation_type==="invariant_reaction"||r.observation_type==="phase_transition")&&(mode==="2"||r.flags.extraction_accepted));
@@ -361,7 +370,7 @@ async function drawLit(){const box=$("litlegend");box.replaceChildren();const mo
       pts.forEach(p=>{st.pts++;const cx=V.X(p.x);const m=r.observation_type==="invariant_reaction"?el("circle",{cx,cy:y,r:4,fill:col,"fill-opacity":r.flags.extraction_accepted?.85:.3,stroke:css("--card"),"stroke-width":1},g)
         :el("path",{d:`M${cx} ${y-5}L${cx+5} ${y}L${cx} ${y+5}L${cx-5} ${y}Z`,fill:col,"fill-opacity":r.flags.extraction_accepted?.85:.3,stroke:css("--card"),"stroke-width":1},g);bind(m,r,p);});}
     else if(comps.length&&bad){st.skip++;}
-    else{st.ticks++;byEv[r.evidence_class]=(byEv[r.evidence_class]||0)+1;const x1=V.X(1);const t=el("line",{x1:x1-11,x2:x1,y1:y,y2:y,stroke:col,"stroke-width":2.2,"stroke-opacity":r.flags.extraction_accepted?.9:.35},g);
+    else{st.ticks++;byEv[r.evidence_class]=(byEv[r.evidence_class]||0)+1;const x1=V.X(V.x1);const t=el("line",{x1:x1-11,x2:x1,y1:y,y2:y,stroke:col,"stroke-width":2.2,"stroke-opacity":r.flags.extraction_accepted?.9:.35},g);
       const hit=el("rect",{x:x1-14,y:y-3,width:16,height:6,fill:"transparent"},g);bind(hit,r,null);}});
   svg.appendChild(g);
   const sw=(ev,shape)=>{const s=document.createElementNS("http://www.w3.org/2000/svg","svg");s.setAttribute("viewBox","0 0 12 12");const c=css(LITCOL[ev]);
@@ -387,6 +396,29 @@ function describe(d,G,x,T,off,K){const lab=G?gridAt(G,x,T):null;const t=Math.rou
     if(xa!==null&&xb!==null&&Math.abs(xb-xa)>1e-6){const fb=(x-xa)/(xb-xa);extra=`<br>${ph[0]}: ${(100*xa).toFixed(1)}% ${d.x_component}, fraction ${(100*(1-fb)).toFixed(0)}%<br>${ph[1]}: ${(100*xb).toFixed(1)}% ${d.x_component}, fraction ${(100*fb).toFixed(0)}%`;}
     return {short:ph.join(" + "),html:`<b>${ph.join(" + ")}</b> (two-phase)<br>${t}, ${xp}${extra}`};}
   return {short:ph.join(" + "),html:`<b>${ph.join(" + ")}</b><br>${t}, ${xp}`};}
+/* ---- Zoom: box drag, pinch / Ctrl+wheel at the cursor, double-click or Reset to return ---- */
+function setZoom(z){if(!FULL)return;if(z){const minX=0.002,minT=2;let {x0,x1,t0,t1}=z;
+    if(x1-x0<minX){const c=(x0+x1)/2;x0=c-minX/2;x1=c+minX/2;}if(t1-t0<minT){const c=(t0+t1)/2;t0=c-minT/2;t1=c+minT/2;}
+    x0=Math.max(0,x0);x1=Math.min(1,x1);t0=Math.max(FULL.t0,t0);t1=Math.min(FULL.t1,t1);
+    z=(x0<=0&&x1>=1&&t0<=FULL.t0&&t1>=FULL.t1)?null:{x0,x1,t0,t1};}
+  ZOOM=z;render();}
+function zoomAt(x,T,f){const Z=ZOOM||FULL;setZoom({x0:x-(x-Z.x0)*f,x1:x+(Z.x1-x)*f,t0:T-(T-Z.t0)*f,t1:T+(Z.t1-T)*f});}
+(function(){const svg=$("svg");let drag=null,box=null;
+  const inPlot=([x,T])=>{const Z=ZOOM||FULL;return Z&&x>=Z.x0&&x<=Z.x1&&T>=Z.t0&&T<=Z.t1;};
+  const svgPt=e=>{const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;return pt.matrixTransform(svg.getScreenCTM().inverse());};
+  svg.addEventListener("pointerdown",e=>{if(e.button!==0||!TODATA)return;const d=TODATA(e);if(!inPlot(d))return;drag={d,p:svgPt(e),id:e.pointerId};svg.setPointerCapture(e.pointerId);});
+  svg.addEventListener("pointermove",e=>{if(!drag||e.pointerId!==drag.id)return;const q=svgPt(e);
+    if(!box){box=document.createElementNS("http://www.w3.org/2000/svg","rect");box.setAttribute("fill","rgba(123,63,160,.12)");box.setAttribute("stroke","#7B3FA0");box.setAttribute("stroke-dasharray","4 3");box.setAttribute("pointer-events","none");svg.appendChild(box);}
+    const x=Math.max(M.l,Math.min(W-M.r,q.x)),y=Math.max(M.t,Math.min(H-M.b,q.y));
+    box.setAttribute("x",Math.min(drag.p.x,x));box.setAttribute("y",Math.min(drag.p.y,y));box.setAttribute("width",Math.abs(x-drag.p.x));box.setAttribute("height",Math.abs(y-drag.p.y));});
+  const end=e=>{if(!drag)return;const a=drag,b=TODATA?TODATA(e):null,q=svgPt(e);drag=null;if(box){box.remove();box=null;}
+    if(b&&Math.abs(q.x-a.p.x)>8&&Math.abs(q.y-a.p.y)>8)setZoom({x0:Math.min(a.d[0],b[0]),x1:Math.max(a.d[0],b[0]),t0:Math.min(a.d[1],b[1]),t1:Math.max(a.d[1],b[1])});};
+  svg.addEventListener("pointerup",end);svg.addEventListener("pointercancel",()=>{drag=null;if(box){box.remove();box=null;}});
+  svg.addEventListener("wheel",e=>{if(!e.ctrlKey||!TODATA)return;const d=TODATA(e);if(!inPlot(d))return;e.preventDefault();zoomAt(d[0],d[1],Math.exp(Math.max(-0.5,Math.min(0.5,e.deltaY*0.01))));},{passive:false});
+  svg.addEventListener("dblclick",e=>{e.preventDefault();setZoom(null);});
+  $("zoomreset").addEventListener("click",()=>setZoom(null));
+  $("zoomout").addEventListener("click",()=>{const Z=ZOOM||FULL;if(Z)zoomAt((Z.x0+Z.x1)/2,(Z.t0+Z.t1)/2,2);});
+})();
 load();
 </script>
 </body>
