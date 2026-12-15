@@ -31,6 +31,14 @@ svg{width:100%;height:auto;display:block}
 #svg{touch-action:none;cursor:crosshair}
 .zoombar{display:flex;gap:6px;align-items:center;justify-content:flex-end;margin:0 0 4px;font-size:.78rem;color:var(--muted,#666)}
 .zoombar .zhint{margin-right:auto}
+#xraybox{display:none;margin-top:6px;border-top:1px solid var(--line);padding-top:6px;position:relative}
+#xraybox.on{display:block}
+.xrhead{display:flex;gap:8px;align-items:center;font-size:.85rem;margin:0 6px 4px}
+.xrhead .zhint{font-size:.78rem;color:var(--muted,#666)}
+.xrctl{margin-left:auto;display:flex;gap:6px;align-items:center}
+.xrctl button{font:inherit;font-size:.78rem;padding:2px 8px;border:1px solid var(--line);border-radius:4px;background:var(--card,#fff);color:inherit;cursor:pointer}
+#xrT{min-width:9em;text-align:center;font-variant-numeric:tabular-nums}
+.xrnote{font-size:.78rem;color:var(--muted,#666);margin:4px 6px}
 .zoombar button{font:inherit;padding:2px 9px;border:1px solid var(--line);border-radius:4px;background:var(--card,#fff);color:inherit;cursor:pointer}
 .zoombar button:disabled{opacity:.45;cursor:default}
 .tip{position:absolute;pointer-events:none;background:var(--fg);color:var(--bg);font-size:.82rem;padding:3px 8px;border-radius:5px;display:none;white-space:nowrap}
@@ -137,6 +145,8 @@ Pick a system on the periodic table or from the list.</p>
 </div>
 <div class="layout">
   <div class="plot"><div class="zoombar"><span class="zhint">Drag a box to zoom · pinch or Ctrl+scroll at the cursor · double-click to reset</span><button type="button" id="zoomout" title="Zoom out">−</button><button type="button" id="zoomreset" title="Show the whole diagram" disabled>Reset zoom</button></div><svg id="svg" viewBox="0 0 760 520" role="img" aria-label="phase diagram"></svg><div class="tip" id="tip"></div><div class="littip" id="littip" role="tooltip"></div><div class="legend" id="legend"></div><div class="litlegend" id="litlegend" aria-live="polite"></div>
+    <div id="xraybox"><div class="xrhead"><b>Gibbs energies</b> <span class="zhint">click the diagram to pick a temperature</span><span class="xrctl"><button type="button" id="xrdown" title="25 K lower">−25 K</button><span id="xrT">—</span><button type="button" id="xrup" title="25 K higher">+25 K</button><button type="button" id="xroff" title="Hide the Gibbs energies">Hide</button></span></div>
+    <svg id="gsvg" viewBox="0 0 760 300" role="img" aria-label="Gibbs energy curves at the selected temperature"></svg><div class="legend" id="glegend"></div><div class="xrnote" id="xrnote"></div></div>
     <div id="hullbox" style="margin-top:6px;border-top:1px solid var(--line);padding-top:6px"><svg id="hsvg" viewBox="0 0 760 240" role="img" aria-label="formation-energy convex hulls"></svg><div class="legend" id="hlegend"></div>
     <details style="font-size:.82rem;margin:4px 6px"><summary>Hull data and sources</summary><div id="hmeta"></div></details></div></div>
   <aside class="side">
@@ -221,7 +231,8 @@ Pick a system on the periodic table or from the list.</p>
 <script>
 const W=760,H=520,M={l:62,r:16,t:16,b:48};
 const $=id=>document.getElementById(id);
-let INDEX=null, CUR=null, ZOOM=null, FULL=null, TODATA=null;
+let INDEX=null, CUR=null, ZOOM=null, FULL=null, TODATA=null, XRAY_T=null, GIB=null;
+const GIBP={};
 const pal=["#7b3fa0","#1f77b4","#d62728","#2ca02c","#ff7f0e","#17becf","#8c564b","#e377c2","#bcbd22","#7f7f7f","#3b4cc0","#b40426","#006d5b","#a05d00"];
 const colorOf=(()=>{const m={};let i=0;return p=>m[p]||(m[p]=pal[i++%pal.length]);})();
 const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -290,7 +301,7 @@ async function drawHulls(d){const box=$("hullbox"),svg=$("hsvg");svg.innerHTML="
   meta.push(`<p class="note" style="margin:6px 0">The two sources use different energy references and correction schemes (Materials Project: GGA/GGA+U mixing, zero at the elemental ground states; OQMD: fitted elemental reference energies), so compare which phases are on each hull rather than absolute energies. Hulls are 0 K predictions, not measured phase stability.</p>`);
   $("hmeta").innerHTML=meta.join("");}
 function fillTdb(pref){const t=$("tdb");t.innerHTML="";INDEX.systems[$("sys").value].slice().sort((a,b)=>yr(b.tdb)-yr(a.tdb)).forEach(r=>{const o=document.createElement("option");o.value=r.file;o.textContent=r.tdb.replace(/\.tdb$/i,"");t.appendChild(o);});if(pref)t.value=pref;draw();}
-async function draw(){ZOOM=null;const f=$("tdb").value;CUR=await (await fetch(dataURL("phase-diagrams/")+"sgte/"+f)).json();location.hash=$("sys").value+"/"+f;render();drawHulls(CUR);}
+async function draw(){ZOOM=null;GIB=null;const f=$("tdb").value;CUR=await (await fetch(dataURL("phase-diagrams/")+"sgte/"+f)).json();location.hash=$("sys").value+"/"+f;render();drawHulls(CUR);}
 function dedupe(inv){const out=[];inv.forEach(iv=>{const key=iv.points.map(p=>p.phase).sort().join("+");if(!out.some(o=>Math.abs(o.T-iv.T)<0.5&&o.key===key))out.push(Object.assign({key},iv));});return out;}
 function render(){
   const d=CUR,svg=$("svg"); d.invariants=dedupe(d.invariants);svg.innerHTML="";$("legend").innerHTML="";
@@ -330,7 +341,8 @@ function render(){
   $("tdblink").href=href;$("tdblink").textContent=d.tdb;$("sha").textContent=d.sha256;$("engine").textContent=d.engine;
   const o=d.original_source||{},od=$("orig");od.textContent=o.citation||"(not stated in the TDB file)";if(o.url){od.append(" ");const a=document.createElement("a");a.href=o.url;a.textContent="doi:"+o.doi;a.target="_blank";a.rel="noopener";od.append(a);}
   const inv=$("inv");inv.innerHTML="";d.invariants.forEach(iv=>{const li=document.createElement("li");li.textContent=Math.round(iv.T-off)+(K?" K: ":" °C: ")+iv.points.map(p=>`${p.phase} (${(100*p.x).toFixed(1)}%)`).join(", ");inv.appendChild(li);});
-  PARENT=null;VIEW={X,Y,tmin,tmax,x0,x1,off,K,d};drawLit();
+  if(XRAY_T!==null&&XRAY_T>=tmin&&XRAY_T<=tmax){const y=Y(XRAY_T);el("line",{x1:M.l,x2:W-M.r,y1:y,y2:y,stroke:"#7B3FA0","stroke-width":1.2,"stroke-dasharray":"6 4","pointer-events":"none"});}
+  PARENT=null;VIEW={X,Y,tmin,tmax,x0,x1,off,K,d};drawLit();drawXray();
 }
 
 /* ---- Literature-data overlay: invariant / transition records of this binary from data/literature ---- */
@@ -412,6 +424,7 @@ function zoomAt(x,T,f){const Z=ZOOM||FULL;setZoom({x0:x-(x-Z.x0)*f,x1:x+(Z.x1-x)
     const x=Math.max(M.l,Math.min(W-M.r,q.x)),y=Math.max(M.t,Math.min(H-M.b,q.y));
     box.setAttribute("x",Math.min(drag.p.x,x));box.setAttribute("y",Math.min(drag.p.y,y));box.setAttribute("width",Math.abs(x-drag.p.x));box.setAttribute("height",Math.abs(y-drag.p.y));});
   const end=e=>{if(!drag)return;const a=drag,b=TODATA?TODATA(e):null,q=svgPt(e);drag=null;if(box){box.remove();box=null;}
+    if(b&&Math.abs(q.x-a.p.x)<4&&Math.abs(q.y-a.p.y)<4){setXray(b[1]);return;}
     if(b&&Math.abs(q.x-a.p.x)>8&&Math.abs(q.y-a.p.y)>8)setZoom({x0:Math.min(a.d[0],b[0]),x1:Math.max(a.d[0],b[0]),t0:Math.min(a.d[1],b[1]),t1:Math.max(a.d[1],b[1])});};
   svg.addEventListener("pointerup",end);svg.addEventListener("pointercancel",()=>{drag=null;if(box){box.remove();box=null;}});
   svg.addEventListener("wheel",e=>{if(!e.ctrlKey||!TODATA)return;const d=TODATA(e);if(!inPlot(d))return;e.preventDefault();zoomAt(d[0],d[1],Math.exp(Math.max(-0.5,Math.min(0.5,e.deltaY*0.01))));},{passive:false});
@@ -419,6 +432,58 @@ function zoomAt(x,T,f){const Z=ZOOM||FULL;setZoom({x0:x-(x-Z.x0)*f,x1:x+(Z.x1-x)
   $("zoomreset").addEventListener("click",()=>setZoom(null));
   $("zoomout").addEventListener("click",()=>{const Z=ZOOM||FULL;if(Z)zoomAt((Z.x0+Z.x1)/2,(Z.t0+Z.t1)/2,2);});
 })();
+/* ---- X-ray: Gibbs energy of every phase at the selected temperature (precomputed every 25 K) ---- */
+function gibDoc(f){if(!GIBP[f])GIBP[f]=fetch(dataURL("phase-diagrams/")+"gibbs/"+f).then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}).catch(e=>{delete GIBP[f];throw e;});return GIBP[f];}
+function setXray(T){XRAY_T=Math.round(T/25)*25;$("xraybox").classList.add("on");render();}
+function gibCurve(G,c){if(!Array.isArray(c))return null;const [i0,vals]=c,q=G.g_step_J||1,out=new Array(G.x_points).fill(null);let prev=null;
+  vals.forEach((v,k)=>{if(v===null){prev=null;return;}const y=prev===null?v:prev+v;prev=y;out[i0+k]=y*q;});return out;}
+function gAt(G,arr,x){const t=x/G.x_step,j=Math.floor(t),f=t-j;if(j<0||j>=G.x_points)return null;const a=arr[j],b=j+1<G.x_points?arr[j+1]:null;if(a===null)return null;if(f<1e-9||b===null)return f<1e-9?a:null;return a+(b-a)*f;}
+async function drawXray(){const box=$("xraybox");if(XRAY_T===null||!CUR||!VIEW){box.classList.remove("on");return;}
+  const V=VIEW,d=CUR,f=$("tdb").value,svg=$("gsvg"),note=$("xrnote");svg.innerHTML="";$("glegend").innerHTML="";
+  let G;try{G=GIB&&GIB.tdb===d.tdb?GIB:(GIB=await gibDoc(f));}catch(e){note.textContent="Gibbs energies are not available for this assessment yet.";$("xrT").textContent="—";return;}
+  if(CUR!==d)return;
+  let k=0;G.T.forEach((t,i)=>{if(Math.abs(t-XRAY_T)<Math.abs(G.T[k]-XRAY_T))k=i;});const T=G.T[k];
+  $("xrT").textContent=(V.K?Math.round(T)+" K":Math.round(T-273.15)+" °C ("+Math.round(T)+" K)");
+  const cs=G.curves[String(k)]||{},S=(t,a)=>el(t,a,svg),ax=css("--axis"),grid=css("--grid"),GW=760,GH=300,m={l:62,r:16,t:12,b:40};
+  const x0=V.x0,x1=V.x1,XX=x=>m.l+(x-x0)/(x1-x0)*(GW-m.l-m.r);
+  // stable phases at T from the equilibrium grid
+  const Gr=decodeGrid(d.grid),stable=new Set(),pairs=new Set();
+  if(Gr){const i=Math.round((T-Gr.T0)/Gr.dT);if(i>=0&&i<Gr.cells.length)for(let j=0;j<Gr.x_points;j++){const L=Gr.labels[Gr.cells[i][j]];if(!L)continue;L.split("+").forEach(p=>stable.add(p));if(L.split("+").length===2)pairs.add(L);}}
+  const curves={},pts={};let lo=0,hi=0;
+  Object.entries(cs).forEach(([p,c])=>{if(Array.isArray(c)){const a=gibCurve(G,c);curves[p]=a;a.forEach((g,j)=>{const x=j*G.x_step;if(g!==null&&x>=x0-1e-9&&x<=x1+1e-9)lo=Math.min(lo,g);});}else{pts[p]=c;if(c.x>=x0&&c.x<=x1)lo=Math.min(lo,c.g);}});
+  lo=lo*1.08-500;hi=Math.max(2000,-lo*0.35);
+  const YY=g=>GH-m.b-(g-lo)/(hi-lo)*(GH-m.t-m.b);
+  const xs=[0.001,0.002,0.005,0.01,0.02,0.05,0.1].find(s=>(x1-x0)/s<=10)||0.1,xdec=xs<0.01?1:0;
+  for(let v=Math.ceil(x0/xs-1e-9)*xs;v<=x1+1e-9;v+=xs){const x=XX(v);S("line",{x1:x,x2:x,y1:m.t,y2:GH-m.b,stroke:grid});S("text",{x,y:GH-m.b+16,"text-anchor":"middle","font-size":12,fill:ax}).textContent=(100*v).toFixed(xdec);}
+  const span=(hi-lo)/1000,gs=[1,2,5,10,20,25,50].find(s=>span/s<=7)||50;
+  for(let g=Math.ceil(lo/1000/gs)*gs;g<=hi/1000;g+=gs){const y=YY(g*1000);S("line",{x1:m.l,x2:GW-m.r,y1:y,y2:y,stroke:grid});S("text",{x:m.l-6,y:y+4,"text-anchor":"end","font-size":12,fill:ax}).textContent=g;}
+  S("rect",{x:m.l,y:m.t,width:GW-m.l-m.r,height:GH-m.t-m.b,fill:"none",stroke:ax});
+  S("text",{x:(m.l+GW-m.r)/2,y:GH-6,"text-anchor":"middle","font-size":13,fill:ax}).textContent="Mole fraction "+d.x_component.charAt(0)+d.x_component.slice(1).toLowerCase()+" (%)";
+  S("text",{x:16,y:(m.t+GH-m.b)/2,"text-anchor":"middle","font-size":13,fill:ax,transform:`rotate(-90 16 ${(m.t+GH-m.b)/2})`}).textContent="ΔG (kJ/mol-atom)";
+  const cp=S("clipPath",{id:"gclip"});el("rect",{x:m.l,y:m.t,width:GW-m.l-m.r,height:GH-m.t-m.b},cp);const g0=S("g",{"clip-path":"url(#gclip)"});
+  el("line",{x1:m.l,x2:GW-m.r,y1:YY(0),y2:YY(0),stroke:ax,"stroke-width":0.8,"stroke-dasharray":"3 3"},g0);
+  const order=Object.keys(curves).concat(Object.keys(pts)).sort((a,b)=>stable.has(a)-stable.has(b));
+  order.forEach(p=>{const st=stable.has(p),col=colorOf(p);
+    if(curves[p]){let path="",pen=false;curves[p].forEach((g,j)=>{if(g===null){pen=false;return;}path+=(pen?"L":"M")+XX(j*G.x_step).toFixed(1)+" "+YY(g).toFixed(1);pen=true;});
+      el("path",{d:path,fill:"none",stroke:col,"stroke-width":st?2.2:1.1,"stroke-opacity":st?1:.55,"stroke-dasharray":st?"":"5 3"},g0);}
+    else{const c=pts[p],cx=XX(c.x),cy=YY(c.g);el("rect",{x:cx-4,y:cy-4,width:8,height:8,fill:st?col:"none",stroke:col,"stroke-width":1.5,"fill-opacity":st?1:0},g0);}});
+  // common tangents between the two phases of each two-phase field at T
+  const gOf=(p,x)=>pts[p]?(Math.abs(pts[p].x-x)<0.02?pts[p].g:null):(curves[p]?gAt(G,curves[p],x):null);
+  let nt=0;pairs.forEach(L=>{const [a,b]=L.split("+");const xa=pts[a]?pts[a].x:boundaryX(d,a,b,T),xb=pts[b]?pts[b].x:boundaryX(d,b,a,T);if(xa===null||xb===null)return;
+    const ga=gOf(a,xa),gb=gOf(b,xb);if(ga===null||gb===null)return;nt++;
+    el("line",{x1:XX(xa),y1:YY(ga),x2:XX(xb),y2:YY(gb),stroke:css("--fg")||"#222","stroke-width":1.2},g0);
+    [[xa,ga],[xb,gb]].forEach(([x,g])=>el("circle",{cx:XX(x),cy:YY(g),r:2.6,fill:css("--fg")||"#222"},g0));});
+  order.slice().reverse().forEach(p=>{const s=document.createElement("span");s.innerHTML=`<i style="background:${colorOf(p)}${stable.has(p)?"":";opacity:.5"}"></i>`;s.append(p+(stable.has(p)?"":" (metastable)"));$("glegend").appendChild(s);});
+  const miss=Object.keys(G.phase_errors||{});
+  note.textContent=`ΔG per mole of atoms relative to the stable pure elements at ${Math.round(T)} K; solid lines: phases stable somewhere at this temperature, dashed: metastable; squares: fixed-composition phases; black lines: common tangents of the ${nt} two-phase field${nt===1?"":"s"}. Energies more than ${Math.round(G.cap_J/1000)} kJ/mol-atom above the reference are not shown. Precomputed every 25 K with ${G.engine} from the same TDB (sha256 ${G.sha256.slice(0,12)}…).`+(miss.length?` Not computed: ${miss.join(", ")}.`:"");
+  const tip=$("tip");svg.onmousemove=e=>{const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(svg.getScreenCTM().inverse());const x=x0+(q.x-m.l)/(GW-m.l-m.r)*(x1-x0);if(x<x0||x>x1){tip.style.display="none";return;}
+    const rows=Object.keys(curves).map(p=>[p,gAt(G,curves[p],Math.round(x/G.x_step)*G.x_step)]).filter(r=>r[1]!==null).sort((a,b)=>a[1]-b[1]).slice(0,5);
+    tip.style.display="block";tip.textContent=`${(100*x).toFixed(1)}% ${d.x_component}: `+rows.map(([p,g])=>`${p} ${(g/1000).toFixed(2)}`).join(", ")+" kJ/mol";const r=box.parentNode.getBoundingClientRect();tip.style.left=(e.clientX-r.left+12)+"px";tip.style.top=(e.clientY-r.top+12)+"px";};
+  svg.onmouseleave=()=>{tip.style.display="none";};
+}
+$("xrup").addEventListener("click",()=>{if(XRAY_T!==null)setXray(XRAY_T+25);});
+$("xrdown").addEventListener("click",()=>{if(XRAY_T!==null)setXray(XRAY_T-25);});
+$("xroff").addEventListener("click",()=>{XRAY_T=null;render();});
 load();
 </script>
 </body>
